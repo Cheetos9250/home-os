@@ -67,6 +67,17 @@ function show() {
   document.getElementById("signin").hidden = !oneAddress;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(links)); } catch {} show(); }
+// A one-time link of the form  /home-os/#links=<base64url JSON {"money":"https://…","life":"https://…"}>  fills the private links without typing.
+// The addresses travel only in the part after #, which is never sent to a server and is removed from the address bar at once.
+(function importLinks() {
+  const m = /^#links=([\w-]+)$/.exec(location.hash); if (!m || oneAddress) return;
+  try {
+    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    for (const k of ["money", "life"]) { const u = https(String(j[k] || "")); if (u) links[k] = u; }
+    save();
+  } catch {}
+  history.replaceState(null, "", location.pathname + location.search);
+})();
 document.querySelector("ul").addEventListener("click", (e) => {
   const a = e.target.closest("a.unset"); if (!a) return;
   e.preventDefault();
