@@ -29,6 +29,7 @@ b{font-size:17px}
 small{color:var(--soft);font-size:13px}
 .unset img{opacity:.45}
 .unset small{color:var(--acc)}
+#signin{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:18px;color:var(--acc);font-size:14px}
 button{display:block;margin:18px auto 0;background:none;border:0;color:var(--soft);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
 </style>
 </head>
@@ -36,29 +37,34 @@ button{display:block;margin:18px auto 0;background:none;border:0;color:var(--sof
 <main>
   <h1>Home</h1>
   <ul>
-    <li><a href="https://cheetos9250.github.io/study-os/"><img src="assets/study.svg" alt=""><b>Study</b><small>Lessons and practice</small></a></li>
-    <li><a href="https://cheetos9250.github.io/study-os/language-os/"><img src="assets/language.svg" alt=""><b>Language</b><small>Words</small></a></li>
+    <li><a href="../study-os/"><img src="assets/study.svg" alt=""><b>Study</b><small>Lessons and practice</small></a></li>
+    <li><a href="../study-os/language-os/"><img src="assets/language.svg" alt=""><b>Language</b><small>Words</small></a></li>
     <li><a data-app="money"><img src="assets/money.png" alt=""><b>Money</b><small>Spending</small></a></li>
     <li><a data-app="life"><img src="assets/life.png" alt=""><b>Life</b><small>Today and tasks</small></a></li>
-    <li><a href="https://cheetos9250.github.io/case-os/"><img src="assets/case.png" alt=""><b>Case</b><small>Competition prep</small></a></li>
+    <li><a href="../case-os/"><img src="assets/case.png" alt=""><b>Case</b><small>Competition prep</small></a></li>
   </ul>
   <button type="button" id="forget" hidden>Change private links</button>
+  <a id="signin" href="/login" hidden>Sign in once for all apps</a>
 </main>
 <script>
 // Money and Life have private addresses, so they are typed once and kept on this device, never in this public page.
 const KEY = "homeos.links.v1";
+// Behind the one-address gateway every app is a folder of this site, so there is nothing to type and one sign-in.
+const oneAddress = !location.hostname.endsWith("github.io") && /^https?:$/.test(location.protocol);
 let links = {};
 try { links = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+if (oneAddress) links = { money: location.origin + "/money/", life: location.origin + "/life/" };
 const https = (text) => { try { const u = new URL(/^\w+:/.test(text) ? text : "https://" + text); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
 function show() {
   for (const a of document.querySelectorAll("[data-app]")) {
-    const url = https(links[a.dataset.app] || "");
+    const url = oneAddress ? links[a.dataset.app] : https(links[a.dataset.app] || "");
     a.href = url || "#";
     a.classList.toggle("unset", !url);
     a.dataset.text ||= a.querySelector("small").textContent;
     a.querySelector("small").textContent = url ? a.dataset.text : "Tap to add link";
   }
-  document.getElementById("forget").hidden = !Object.keys(links).length;
+  document.getElementById("forget").hidden = oneAddress || !Object.keys(links).length;
+  document.getElementById("signin").hidden = !oneAddress;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(links)); } catch {} show(); }
 document.querySelector("ul").addEventListener("click", (e) => {
