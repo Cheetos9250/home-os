@@ -27,6 +27,8 @@ li a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-off
 img{width:72px;height:72px;border-radius:18px}
 b{font-size:17px}
 small{color:var(--soft);font-size:13px}
+#notice{color:var(--ink);background:var(--tile);padding:12px;border-radius:12px}
+#notice:empty{display:none}
 .unset img{opacity:.45}
 .unset small{color:var(--acc)}
 #signin{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:18px;color:var(--acc);font-size:14px}
@@ -43,6 +45,7 @@ button{display:block;margin:18px auto 0;background:none;border:0;color:var(--sof
     <li><a data-app="life"><img src="assets/life.png" alt=""><b>Life</b><small>Today and tasks</small></a></li>
     <li><a href="../case-os/"><img src="assets/case.png" alt=""><b>Case</b><small>Competition prep</small></a></li>
   </ul>
+  <p id="notice" role="status"></p>
   <button type="button" id="forget" hidden>Change private links</button>
   <a id="signin" href="/login" hidden>Sign in once for all apps</a>
 </main>
@@ -52,8 +55,15 @@ const KEY = "homeos.links.v1";
 // Behind the one-address gateway every app is a folder of this site, so there is nothing to type and one sign-in.
 const oneAddress = !location.hostname.endsWith("github.io") && /^https?:$/.test(location.protocol);
 let links = {};
-try { links = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const notice = document.getElementById("notice");
 if (oneAddress) links = { money: location.origin + "/money/", life: location.origin + "/life/" };
+else {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw Error();
+    links = saved;
+  } catch { notice.textContent = "Could not read saved links. Tap Money or Life to add a link."; }
+}
 const https = (text) => { try { const u = new URL(/^\w+:/.test(text) ? text : "https://" + text); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
 function show() {
   for (const a of document.querySelectorAll("[data-app]")) {
@@ -66,17 +76,33 @@ function show() {
   document.getElementById("forget").hidden = oneAddress || !Object.keys(links).length;
   document.getElementById("signin").hidden = !oneAddress;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(links)); } catch {} show(); }
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(links));
+    notice.textContent = "";
+  } catch {
+    notice.textContent = "Changes apply only to this page. Reloading may restore old links. Allow site storage and try again.";
+  }
+  show();
+}
 // A one-time link of the form  /home-os/#links=<base64url JSON {"money":"https://…","life":"https://…"}>  fills the private links without typing.
 // The addresses travel only in the part after #, which is never sent to a server and is removed from the address bar at once.
 (function importLinks() {
-  const m = /^#links=([\w-]+)$/.exec(location.hash); if (!m || oneAddress) return;
-  try {
-    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
-    for (const k of ["money", "life"]) { const u = https(String(j[k] || "")); if (u) links[k] = u; }
-    save();
-  } catch {}
+  if (!location.hash.startsWith("#links=")) return;
+  const m = /^#links=([\w-]+)$/.exec(location.hash);
   history.replaceState(null, "", location.pathname + location.search);
+  if (oneAddress) return;
+  try {
+    if (!m) throw Error();
+    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    let added = false;
+    for (const k of ["money", "life"]) {
+      const u = typeof j[k] === "string" && https(j[k]);
+      if (u) { links[k] = u; added = true; }
+    }
+    if (!added) throw Error();
+    save();
+  } catch { notice.textContent = "Could not import links. Check the setup link and try again."; }
 })();
 document.querySelector("ul").addEventListener("click", (e) => {
   const a = e.target.closest("a.unset"); if (!a) return;
