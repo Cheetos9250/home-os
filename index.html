@@ -16,23 +16,25 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1117);--tile:light-dark(#f5f7fb,#181b24);--ink:light-dark(#1c1f2b,#eef0f6);--soft:light-dark(#6b7084,#a1a6b8);--line:light-dark(#e3e8f1,#272b38);--acc:light-dark(#d6246e,#f9a8d4)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','Sukhumvit Set','Noto Sans Thai',system-ui,sans-serif;
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','Sukhumvit Set','Noto Sans Thai',system-ui,sans-serif;
  padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
 main{max-width:640px;margin:0 auto}
-h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}
+h1{font-size:1.625rem;margin:0 0 16px;letter-spacing:-.02em}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* em: true only with large text (11em is 176px at the default size, 352px at 200%). */
+@media(max-width:11em){ul{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:560px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 li a{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:20px 10px 16px;background:var(--tile);border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;text-align:center}
 li a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 img{width:72px;height:72px;border-radius:18px}
-b{font-size:17px}
-small{color:var(--soft);font-size:13px}
+b{font-size:1.0625rem}
+small{color:var(--soft);font-size:.8125rem}
 #notice{color:var(--ink);background:var(--tile);padding:12px;border-radius:12px}
 #notice:empty{display:none}
 .unset img{opacity:.45}
 .unset small{color:var(--acc)}
-#signin{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:18px;color:var(--acc);font-size:14px}
-button{display:block;margin:18px auto 0;background:none;border:0;color:var(--soft);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+#signin{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:18px;color:var(--acc);font-size:.875rem}
+button{display:block;margin:18px auto 0;background:none;border:0;color:var(--soft);font:inherit;font-size:.875rem;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -56,15 +58,17 @@ const KEY = "homeos.links.v1";
 const oneAddress = !location.hostname.endsWith("github.io") && /^https?:$/.test(location.protocol);
 let links = {};
 const notice = document.getElementById("notice");
-if (oneAddress) links = { money: location.origin + "/money/", life: location.origin + "/life/" };
-else {
+function say(text) { notice.textContent = text; if (text) notice.scrollIntoView({ block: "nearest" }); }
+function load() {
+  if (oneAddress) { links = { money: location.origin + "/money/", life: location.origin + "/life/" }; return; }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw Error();
-    links = saved;
-  } catch { notice.textContent = "Could not read saved links. Tap Money or Life to add a link."; }
+    if (saved?.constructor !== Object) throw Error();
+    links = saved; say("");
+  } catch { say("Could not read saved links. Tap Money or Life to add a link."); }
 }
-const https = (text) => { try { const u = new URL(/^\w+:/.test(text) ? text : "https://" + text); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
+const NOT_A_LINK = "That is not a web address. It must be an https one, like https://money.example.com";
+const https = (text) => { try { if (!text.includes(".")) return ""; const u = new URL(/^\w+:/.test(text) ? text : "https://" + text); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
 function show() {
   for (const a of document.querySelectorAll("[data-app]")) {
     const url = oneAddress ? links[a.dataset.app] : https(links[a.dataset.app] || "");
@@ -79,42 +83,58 @@ function show() {
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(links));
-    notice.textContent = "";
+    say("");
   } catch {
-    notice.textContent = "Changes apply only to this page. Reloading may restore old links. Allow site storage and try again.";
+    say("Changes apply only to this page. Reloading may restore old links. Allow site storage and try again.");
   }
   show();
 }
 // A one-time link of the form  /home-os/#links=<base64url JSON {"money":"https://…","life":"https://…"}>  fills the private links without typing.
 // The addresses travel only in the part after #, which is never sent to a server and is removed from the address bar at once.
-(function importLinks() {
+function importLinks() {
   if (!location.hash.startsWith("#links=")) return;
-  const m = /^#links=([\w-]+)$/.exec(location.hash);
+  const m = /^#links=([\w-]+)=*$/.exec(location.hash);
   history.replaceState(null, "", location.pathname + location.search);
   if (oneAddress) return;
+  let good = 0, bad = 0;
   try {
-    if (!m) throw Error();
     const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
-    let added = false;
-    for (const k of ["money", "life"]) {
-      const u = typeof j[k] === "string" && https(j[k]);
-      if (u) { links[k] = u; added = true; }
-    }
-    if (!added) throw Error();
-    save();
-  } catch { notice.textContent = "Could not import links. Check the setup link and try again."; }
-})();
+    for (const k of ["money", "life"]) { const u = https(String(j[k] || "")); if (u) { links[k] = u; good++; } else if (j[k]) bad++; }
+  } catch {}
+  if (good) save(); else return say("Could not import links. Check the setup link and try again.");
+  // a failed save has its own message, which matters more
+  if (bad && !notice.textContent) say("Only part of the setup link worked. Check the Money and Life cards.");
+}
 document.querySelector("ul").addEventListener("click", (e) => {
   const a = e.target.closest("a.unset"); if (!a) return;
   e.preventDefault();
   const typed = prompt(`Paste the web address of your ${a.querySelector("b").textContent} app`);
   if (typed === null) return;
   const url = https(typed.trim());
-  if (!url) return alert("That is not a web address.");
+  if (!url) return alert(NOT_A_LINK);
   links[a.dataset.app] = url; save();
 });
-document.getElementById("forget").onclick = () => { if (confirm("Remove the saved Money and Life links from this device?")) { links = {}; save(); } };
+// A middle click on a card with no link would only open "#" in a new tab.
+document.querySelector("ul").addEventListener("auxclick", (e) => { if (e.target.closest("a.unset")) e.preventDefault(); });
+// One prompt per app, so one link can be corrected without losing the other.
+document.getElementById("forget").onclick = () => {
+  let changed;
+  for (const a of document.querySelectorAll("[data-app]")) {
+    const app = a.dataset.app, old = String(links[app] || "");
+    const typed = prompt(`Web address of your ${a.querySelector("b").textContent} app. Cancel keeps it, empty removes it.`, old)?.trim();
+    if (typed === undefined || typed === old) continue;
+    const url = https(typed);
+    if (!typed) delete links[app]; else if (url) links[app] = url; else { alert(NOT_A_LINK); continue; }
+    changed = true;
+  }
+  if (changed) save();
+};
+load();
 show();
+importLinks();
+addEventListener("hashchange", importLinks);
+// Another tab saved: read it again, or the next save here would overwrite it. Other apps on this site save here too, so check the key.
+addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { load(); show(); } });
 </script>
 </body>
 </html>
