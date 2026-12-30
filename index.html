@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Home OS</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Home">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <style>
-/* Bento pastel white, same look as Study OS. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1117);--tile:light-dark(#f5f7fb,#181b24);--ink:light-dark(#1c1f2b,#eef0f6);--soft:light-dark(#6b7084,#a1a6b8);--line:light-dark(#e3e8f1,#272b38);--acc:light-dark(#d6246e,#f9a8d4)}
+/* Same look as Study OS: soft grey ground, white tiles, 8px corners, hairlines. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f7,#101012);--tile:light-dark(#ffffff,#1a1a1e);--ink:light-dark(#17171a,#f2f2f4);--soft:light-dark(#62626a,#9b9ba3);--line:light-dark(#e2e2e6,#2e2e34);--acc:light-dark(#c12f35,#ff7b7b)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','Sukhumvit Set','Noto Sans Thai',system-ui,sans-serif;
@@ -24,12 +24,12 @@ ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(
 /* em: true only with large text (11em is 176px at the default size, 352px at 200%). */
 @media(max-width:11em){ul{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:560px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-li a{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:20px 10px 16px;background:var(--tile);border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;text-align:center}
+li a{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:20px 10px 16px;background:var(--tile);border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;text-align:center}
 li a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 img{width:72px;height:72px;border-radius:18px}
 b{font-size:1.0625rem}
 small{color:var(--soft);font-size:.8125rem}
-#notice{color:var(--ink);background:var(--tile);padding:12px;border-radius:12px}
+#notice{color:var(--ink);background:var(--tile);padding:12px;border-radius:8px}
 #notice:empty{display:none}
 .unset img{opacity:.45}
 .unset small{color:var(--acc)}
@@ -44,7 +44,7 @@ button{display:block;margin:18px auto 0;background:none;border:0;color:var(--sof
     <li><a href="../study-os/"><img src="assets/study.svg" alt=""><b>Study</b><small>Lessons and practice</small></a></li>
     <li><a href="../study-os/language-os/"><img src="assets/language.svg" alt=""><b>Language</b><small>Words</small></a></li>
     <li><a data-app="money"><img src="assets/money.png" alt=""><b>Money</b><small>Spending</small></a></li>
-    <li><a data-app="life"><img src="assets/life.png" alt=""><b>Life</b><small>Today and tasks</small></a></li>
+    <li><a data-app="life"><img src="assets/life.svg" alt=""><b>Life</b><small>Today and tasks</small></a></li>
     <li><a href="../case-os/"><img src="assets/case.png" alt=""><b>Case</b><small>Competition prep</small></a></li>
   </ul>
   <p id="notice" role="status"></p>

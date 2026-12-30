@@ -14,6 +14,6 @@ https://cheetos9250.github.io/home-os/
 
 ไฟล์เดียวคือ `index.html` ไม่มี build ไม่มี dependency
 
-ไอคอน: Home, Study, Language, Money เป็นชุด Dark Matte Keycap (ทำเอง, 18 ธ.ค. 2026); Life และ Case ใช้ Fluent Emoji 3D (Microsoft, MIT License) https://github.com/microsoft/fluentui-emoji
+ไอคอน: Home, Study, Language, Money, Life เป็นชุด Dark Matte Keycap (ทำเอง, 18 ธ.ค. 2026); Case ใช้ Fluent Emoji 3D (Microsoft, MIT License) https://github.com/microsoft/fluentui-emoji
 
 ลิงก์ครั้งเดียว: เปิด `https://cheetos9250.github.io/home-os/#links=<base64url ของ {"money":"https://…","life":"https://…"}>` แอปจะเก็บลิงก์ Money และ Life ไว้ในเครื่องนี้แล้วลบส่วนหลัง # ออกจากแถบที่อยู่ทันที (ส่วนหลัง # ไม่ถูกส่งไปเซิร์ฟเวอร์) อย่าเก็บลิงก์แบบนี้ไว้ใน repo
