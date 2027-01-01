@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Home OS</title>
 <meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
@@ -51,90 +52,6 @@ button{display:block;margin:18px auto 0;background:none;border:0;color:var(--sof
   <button type="button" id="forget" hidden>Change private links</button>
   <a id="signin" href="/login" hidden>Sign in once for all apps</a>
 </main>
-<script>
-// Money and Life have private addresses, so they are typed once and kept on this device, never in this public page.
-const KEY = "homeos.links.v1";
-// Behind the one-address gateway every app is a folder of this site, so there is nothing to type and one sign-in.
-const oneAddress = !location.hostname.endsWith("github.io") && /^https?:$/.test(location.protocol);
-let links = {};
-const notice = document.getElementById("notice");
-function say(text) { notice.textContent = text; if (text) notice.scrollIntoView({ block: "nearest" }); }
-function load() {
-  if (oneAddress) { links = { money: location.origin + "/money/", life: location.origin + "/life/" }; return; }
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    if (saved?.constructor !== Object) throw Error();
-    links = saved; say("");
-  } catch { say("Could not read saved links. Tap Money or Life to add a link."); }
-}
-const NOT_A_LINK = "That is not a web address. It must be an https one, like https://money.example.com";
-const https = (text) => { try { if (!text.includes(".")) return ""; const u = new URL(/^\w+:/.test(text) ? text : "https://" + text); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
-function show() {
-  for (const a of document.querySelectorAll("[data-app]")) {
-    const url = oneAddress ? links[a.dataset.app] : https(links[a.dataset.app] || "");
-    a.href = url || "#";
-    a.classList.toggle("unset", !url);
-    a.dataset.text ||= a.querySelector("small").textContent;
-    a.querySelector("small").textContent = url ? a.dataset.text : "Tap to add link";
-  }
-  document.getElementById("forget").hidden = oneAddress || !Object.keys(links).length;
-  document.getElementById("signin").hidden = !oneAddress;
-}
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(links));
-    say("");
-  } catch {
-    say("Changes apply only to this page. Reloading may restore old links. Allow site storage and try again.");
-  }
-  show();
-}
-// A one-time link of the form  /home-os/#links=<base64url JSON {"money":"https://…","life":"https://…"}>  fills the private links without typing.
-// The addresses travel only in the part after #, which is never sent to a server and is removed from the address bar at once.
-function importLinks() {
-  if (!location.hash.startsWith("#links=")) return;
-  const m = /^#links=([\w-]+)=*$/.exec(location.hash);
-  history.replaceState(null, "", location.pathname + location.search);
-  if (oneAddress) return;
-  let good = 0, bad = 0;
-  try {
-    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
-    for (const k of ["money", "life"]) { const u = https(String(j[k] || "")); if (u) { links[k] = u; good++; } else if (j[k]) bad++; }
-  } catch {}
-  if (good) save(); else return say("Could not import links. Check the setup link and try again.");
-  // a failed save has its own message, which matters more
-  if (bad && !notice.textContent) say("Only part of the setup link worked. Check the Money and Life cards.");
-}
-document.querySelector("ul").addEventListener("click", (e) => {
-  const a = e.target.closest("a.unset"); if (!a) return;
-  e.preventDefault();
-  const typed = prompt(`Paste the web address of your ${a.querySelector("b").textContent} app`);
-  if (typed === null) return;
-  const url = https(typed.trim());
-  if (!url) return alert(NOT_A_LINK);
-  links[a.dataset.app] = url; save();
-});
-// A middle click on a card with no link would only open "#" in a new tab.
-document.querySelector("ul").addEventListener("auxclick", (e) => { if (e.target.closest("a.unset")) e.preventDefault(); });
-// One prompt per app, so one link can be corrected without losing the other.
-document.getElementById("forget").onclick = () => {
-  let changed;
-  for (const a of document.querySelectorAll("[data-app]")) {
-    const app = a.dataset.app, old = String(links[app] || "");
-    const typed = prompt(`Web address of your ${a.querySelector("b").textContent} app. Cancel keeps it, empty removes it.`, old)?.trim();
-    if (typed === undefined || typed === old) continue;
-    const url = https(typed);
-    if (!typed) delete links[app]; else if (url) links[app] = url; else { alert(NOT_A_LINK); continue; }
-    changed = true;
-  }
-  if (changed) save();
-};
-load();
-show();
-importLinks();
-addEventListener("hashchange", importLinks);
-// Another tab saved: read it again, or the next save here would overwrite it. Other apps on this site save here too, so check the key.
-addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { load(); show(); } });
-</script>
+<script type="module" src="home.js"></script>
 </body>
 </html>

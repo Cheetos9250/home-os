@@ -12,7 +12,9 @@ https://cheetos9250.github.io/home-os/
 
 เปิดจากที่อยู่รวมทุกแอป (gateway ใน Money OS, ที่อยู่เป็นของส่วนตัว) ได้ด้วย: ปุ่ม Sign in once for all apps จะล็อกอิน Study, Money และ Life ทีเดียว ลิงก์ในหน้านี้จึงต้องเป็น path สัมพัทธ์
 
-ไฟล์เดียวคือ `index.html` ไม่มี build ไม่มี dependency
+หน้าเว็บอยู่ใน `index.html` และ JavaScript อยู่ใน `home.js` กับ `link-import.mjs` ไม่มี build หรือ dependency สำหรับเว็บ
+
+รันทดสอบการอ่านและตรวจสอบลิงก์นำเข้าด้วย Node.js: `node --test`
 
 ไอคอน: Home, Study, Language, Money, Life เป็นชุด Dark Matte Keycap (ทำเอง, 18 ธ.ค. 2026); Case ใช้ Fluent Emoji 3D (Microsoft, MIT License) https://github.com/microsoft/fluentui-emoji
 
