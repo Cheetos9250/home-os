@@ -3,7 +3,7 @@ import { parseImportedLinks } from "./link-import.mjs";
 // Money and Life have private addresses, so they are typed once and kept on this device, never in this public page.
 const KEY = "homeos.links.v1";
 // Behind the one-address gateway every app is a folder of this site, so there is nothing to type and one sign-in.
-const oneAddress = !location.hostname.endsWith("github.io") && /^https?:$/.test(location.protocol);
+const oneAddress = location.hostname !== "cheetos9250.github.io" && /^https?:$/.test(location.protocol);
 let links = {};
 const notice = document.getElementById("notice");
 function say(text) { notice.textContent = text; if (text) notice.scrollIntoView({ block: "nearest" }); }
