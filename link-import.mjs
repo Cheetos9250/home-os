@@ -11,6 +11,20 @@ function validateImportedAddress(value, allowedHosts) {
   }
 }
 
+export function gatewayLinks(origin, saved, ownerHost) {
+  const base = new URL(origin);
+  const allowedHosts = new Set([base.hostname, ownerHost].filter(Boolean).map((host) => host.toLowerCase()));
+  const links = { money: `${base.origin}/money/`, life: `${base.origin}/life/` };
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return links;
+
+  for (const app of ["money", "life"]) {
+    if (!Object.hasOwn(saved, app)) continue;
+    const url = validateImportedAddress(saved[app], allowedHosts);
+    if (url) links[app] = url;
+  }
+  return links;
+}
+
 export function parseImportedLinks(hash, ownerHost, gatewayHost = "") {
   const match = /^#links=([A-Za-z0-9_-]+={0,2})$/.exec(hash);
   if (!match) return { ok: false };

@@ -1,4 +1,4 @@
-import { parseImportedLinks } from "./link-import.mjs";
+import { gatewayLinks, parseImportedLinks } from "./link-import.mjs";
 
 // Money and Life have private addresses, so they are typed once and kept on this device, never in this public page.
 const KEY = "homeos.links.v1";
@@ -8,7 +8,12 @@ let links = {};
 const notice = document.getElementById("notice");
 function say(text) { notice.textContent = text; if (text) notice.scrollIntoView({ block: "nearest" }); }
 function load() {
-  if (oneAddress) { links = { money: location.origin + "/money/", life: location.origin + "/life/" }; return; }
+  if (oneAddress) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch {}
+    links = gatewayLinks(location.origin, saved, "cheetos9250.github.io");
+    return;
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     if (saved?.constructor !== Object) throw Error();

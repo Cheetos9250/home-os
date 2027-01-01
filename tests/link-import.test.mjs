@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseImportedLinks } from "../link-import.mjs";
+import { gatewayLinks, parseImportedLinks } from "../link-import.mjs";
 
 const ownerHost = "home.example.github.io";
 const gatewayHost = "gateway.example.test";
@@ -57,4 +57,28 @@ test("rejects malformed or empty import data", () => {
   assert.equal(parseImportedLinks(importHash([]), ownerHost).ok, false);
   assert.equal(parseImportedLinks(importHash({ money: "" }), ownerHost).ok, false);
   assert.equal(parseImportedLinks("#links=", ownerHost).ok, false);
+});
+
+test("gateway reloads use confirmed imported links instead of default routes", () => {
+  assert.deepEqual(gatewayLinks("https://gateway.example.test", {
+    money: "https://home.example.github.io/money/",
+    life: "https://gateway.example.test/life/"
+  }, ownerHost), {
+    money: "https://home.example.github.io/money/",
+    life: "https://gateway.example.test/life/"
+  });
+});
+
+test("gateway defaults remain for missing or unapproved stored links", () => {
+  assert.deepEqual(gatewayLinks("https://gateway.example.test", {
+    money: "https://other.example.test/money/",
+    life: "http://gateway.example.test/life/"
+  }, ownerHost), {
+    money: "https://gateway.example.test/money/",
+    life: "https://gateway.example.test/life/"
+  });
+  assert.deepEqual(gatewayLinks("https://gateway.example.test", null, ownerHost), {
+    money: "https://gateway.example.test/money/",
+    life: "https://gateway.example.test/life/"
+  });
 });
